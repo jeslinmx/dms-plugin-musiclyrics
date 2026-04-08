@@ -26,12 +26,45 @@ PluginSettings {
 
     StyledRect {
         width: parent.width
-        height: durationsColumn.implicitHeight + Theme.spacingL * 2
+        height: displayColumn.implicitHeight + Theme.spacingL * 2
         radius: Theme.cornerRadius
         color: Theme.surfaceContainerHigh
 
         Column {
-            id: durationsColumn
+            id: displayColumn
+            anchors.fill: parent
+            anchors.margins: Theme.spacingL
+            spacing: Theme.spacingM
+
+            StyledText {
+                text: "Display"
+                font.pixelSize: Theme.fontSizeMedium
+                font.weight: Font.Medium
+                color: Theme.surfaceText
+            }
+
+            ComboBoxSetting {
+                settingKey: "pillDisplayMode"
+                label: "Lyrics Source Pill"
+                description: "How to display the lyrics source in the bar pill."
+                defaultValue: 2
+                model: [
+                    { value: 0, label: "Hidden" },
+                    { value: 1, label: "Compact (icon only)" },
+                    { value: 2, label: "Full (icon + text)" }
+                ]
+            }
+        }
+    }
+
+    StyledRect {
+        width: parent.width
+        height: cacheColumn.implicitHeight + Theme.spacingL * 2
+        radius: Theme.cornerRadius
+        color: Theme.surfaceContainerHigh
+
+        Column {
+            id: cacheColumn
             anchors.fill: parent
             anchors.margins: Theme.spacingL
             spacing: Theme.spacingM
@@ -45,7 +78,6 @@ PluginSettings {
 
             ToggleSetting {
                 settingKey: "cachingEnabled"
-                label: "Local Cache"
                 description: "Save downloaded lyrics locally to speed up loading times and reduce network requests. Lyrics files will be stored under ~/.cache/musicLyrics directories."
                 defaultValue: true
             }
