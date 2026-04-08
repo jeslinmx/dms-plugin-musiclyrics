@@ -26,6 +26,40 @@ PluginSettings {
 
     StyledRect {
         width: parent.width
+        height: displayColumn.implicitHeight + Theme.spacingL * 2
+        radius: Theme.cornerRadius
+        color: Theme.surfaceContainerHigh
+
+        Column {
+            id: displayColumn
+            anchors.fill: parent
+            anchors.margins: Theme.spacingL
+            spacing: Theme.spacingM
+
+            StyledText {
+                text: "Display"
+                font.pixelSize: Theme.fontSizeMedium
+                font.weight: Font.Medium
+                color: Theme.surfaceText
+            }
+
+            ComboBoxSetting {
+                settingKey: "widgetWidthMode"
+                label: "Widget Width"
+                description: "Choose between dynamic width or fixed width with scrolling."
+                defaultValue: 0
+                model: [
+                    { value: 0, label: "Dynamic" },
+                    { value: 1, label: "Small (120px)" },
+                    { value: 2, label: "Medium (180px)" },
+                    { value: 3, label: "Large (240px)" }
+                ]
+            }
+        }
+    }
+
+    StyledRect {
+        width: parent.width
         height: durationsColumn.implicitHeight + Theme.spacingL * 2
         radius: Theme.cornerRadius
         color: Theme.surfaceContainerHigh

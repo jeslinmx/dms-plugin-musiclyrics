@@ -14,6 +14,21 @@ PluginComponent {
     property string navidromeUser: pluginData.navidromeUser ?? ""
     property string navidromePassword: pluginData.navidromePassword ?? ""
     property bool cachingEnabled: pluginData.cachingEnabled ?? true
+    property int widgetWidthMode: pluginData.widgetWidthMode ?? 0
+
+    readonly property int widthModeDynamic: 0
+    readonly property int widthModeSmall: 1
+    readonly property int widthModeMedium: 2
+    readonly property int widthModeLarge: 3
+
+    readonly property int widgetFixedWidth: {
+        switch (widgetWidthMode) {
+        case widthModeSmall: return 120;
+        case widthModeMedium: return 180;
+        case widthModeLarge: return 240;
+        default: return 0;
+        }
+    }
 
     readonly property MprisPlayer activePlayer: MprisController.activePlayer
     property var allPlayers: MprisController.availablePlayers
@@ -964,7 +979,74 @@ PluginComponent {
                 anchors.verticalCenter: parent.verticalCenter
                 maximumLineCount: 1
                 elide: Text.ElideRight
-                width: Math.min(implicitWidth, 300)
+                width: root.widgetFixedWidth > 0 ? root.widgetFixedWidth - (pillIndicator.width + Theme.spacingS) : Math.min(implicitWidth, 300)
+                clip: root.widgetFixedWidth > 0 && implicitWidth > width
+
+                visible: root.widgetFixedWidth === 0
+            }
+
+            Item {
+                id: lyricTextContainer
+                width: root.widgetFixedWidth > 0 ? root.widgetFixedWidth - (pillIndicator.width + Theme.spacingS) : lyricTextItem.implicitWidth
+                height: lyricTextItem.height
+                visible: root.widgetFixedWidth > 0
+                clip: root.widgetFixedWidth > 0 && lyricTextItem.needsScrolling
+
+                property bool needsScrolling: lyricTextItem.implicitWidth > width
+
+                Rectangle {
+                    id: pillIndicator
+                    width: lyricTextItem.width
+                    height: lyricTextItem.height
+                    color: "transparent"
+
+                    StyledText {
+                        id: lyricTextItem
+                        text: root.currentLyricText
+                        font.pixelSize: Theme.fontSizeSmall
+                        color: Theme.surfaceText
+                        wrapMode: Text.NoWrap
+                        x: needsScrolling ? -scrollOffset : 0
+
+                        property real scrollOffset: 0
+
+                        onTextChanged: {
+                            scrollOffset = 0;
+                            scrollAnimation.restart();
+                        }
+
+                        SequentialAnimation {
+                            id: scrollAnimation
+                            running: needsScrolling && root.widgetFixedWidth > 0
+                            loops: Animation.Infinite
+
+                            PauseAnimation {
+                                duration: 2000
+                            }
+
+                            NumberAnimation {
+                                target: lyricTextItem
+                                property: "scrollOffset"
+                                from: 0
+                                to: lyricTextItem.implicitWidth - lyricTextContainer.width + 10
+                                duration: Math.max(1000, (lyricTextItem.implicitWidth - lyricTextContainer.width + 10) * 50)
+                                easing.type: Easing.Linear
+                            }
+
+                            PauseAnimation {
+                                duration: 2000
+                            }
+
+                            NumberAnimation {
+                                target: lyricTextItem
+                                property: "scrollOffset"
+                                to: 0
+                                duration: Math.max(1000, (lyricTextItem.implicitWidth - lyricTextContainer.width + 10) * 50)
+                                easing.type: Easing.Linear
+                            }
+                        }
+                    }
+                }
             }
         }
     }
