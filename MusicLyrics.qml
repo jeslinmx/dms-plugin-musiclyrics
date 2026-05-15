@@ -14,21 +14,7 @@ PluginComponent {
     property string navidromeUser: pluginData.navidromeUser ?? ""
     property string navidromePassword: pluginData.navidromePassword ?? ""
     property bool cachingEnabled: pluginData.cachingEnabled ?? true
-    property int widgetWidthMode: parseInt(pluginData.widgetWidthMode ?? "0", 10)
-
-    readonly property int widthModeDynamic: 0
-    readonly property int widthModeSmall: 1
-    readonly property int widthModeMedium: 2
-    readonly property int widthModeLarge: 3
-
-    readonly property int widgetFixedWidth: {
-        switch (widgetWidthMode) {
-        case widthModeSmall: return 120;
-        case widthModeMedium: return 180;
-        case widthModeLarge: return 240;
-        default: return 0;
-        }
-    }
+    property int widgetMaxWidth: pluginData.widgetMaxWidth ?? 300
 
     readonly property MprisPlayer activePlayer: MprisController.activePlayer
     property var allPlayers: MprisController.availablePlayers
@@ -984,27 +970,13 @@ PluginComponent {
                 }
             }
 
-            StyledText {
-                text: root.currentLyricText
-                font.pixelSize: Theme.fontSizeSmall
-                color: Theme.surfaceText
-                anchors.verticalCenter: parent.verticalCenter
-                maximumLineCount: 1
-                elide: Text.ElideRight
-                width: root.widgetFixedWidth > 0 ? root.widgetFixedWidth - (pillIndicator.width + Theme.spacingS) : Math.min(implicitWidth, 300)
-                clip: root.widgetFixedWidth > 0 && implicitWidth > width
-
-                visible: root.widgetFixedWidth === 0
-            }
-
             Item {
                 id: lyricTextContainer
-                width: root.widgetFixedWidth > 0 ? root.widgetFixedWidth - (pillIndicator.width + Theme.spacingS) : lyricTextItem.implicitWidth
+                width: Math.min(lyricTextItem.implicitWidth, root.widgetMaxWidth)
                 height: lyricTextItem.height
-                visible: root.widgetFixedWidth > 0
-                clip: root.widgetFixedWidth > 0 && lyricTextContainer.needsScrolling
+                clip: lyricTextContainer.needsScrolling
 
-                property bool needsScrolling: lyricTextItem.implicitWidth > width
+                property bool needsScrolling: lyricTextItem.implicitWidth > root.widgetMaxWidth
 
                 StyledText {
                     id: lyricTextItem
@@ -1012,6 +984,7 @@ PluginComponent {
                     font.pixelSize: Theme.fontSizeSmall
                     color: Theme.surfaceText
                     wrapMode: Text.NoWrap
+                    anchors.verticalCenter: parent.verticalCenter
                     x: lyricTextContainer.needsScrolling ? -scrollOffset : 0
 
                     property real scrollOffset: 0
@@ -1025,7 +998,7 @@ PluginComponent {
                     onTextChanged: {
                         scrollAnimation.stop();
                         scrollOffset = 0;
-                        if (lyricTextContainer.needsScrolling && root.widgetFixedWidth > 0) {
+                        if (lyricTextContainer.needsScrolling) {
                             scrollAnimation.restart();
                         }
                     }

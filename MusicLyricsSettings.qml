@@ -43,17 +43,14 @@ PluginSettings {
                 color: Theme.surfaceText
             }
 
-            SelectionSetting {
-                settingKey: "widgetWidthMode"
-                label: "Widget Width"
-                description: "Choose between dynamic width or fixed width with scrolling."
-                defaultValue: "0"
-                options: [
-                    { value: "0", label: "Dynamic" },
-                    { value: "1", label: "Small (120px)" },
-                    { value: "2", label: "Medium (180px)" },
-                    { value: "3", label: "Large (240px)" }
-                ]
+            SliderSetting {
+                settingKey: "widgetMaxWidth"
+                label: "Max Lyric Width"
+                description: "Widget shrinks to fit short lines. Long lines scroll."
+                defaultValue: 300
+                minimum: 100
+                maximum: 500
+                unit: "px"
             }
         }
     }
