@@ -14,7 +14,7 @@ PluginComponent {
     property string navidromeUser: pluginData.navidromeUser ?? ""
     property string navidromePassword: pluginData.navidromePassword ?? ""
     property bool cachingEnabled: pluginData.cachingEnabled ?? true
-    property int widgetWidthMode: pluginData.widgetWidthMode ?? 0
+    property int widgetWidthMode: parseInt(pluginData.widgetWidthMode ?? "0", 10)
 
     readonly property int widthModeDynamic: 0
     readonly property int widthModeSmall: 1
@@ -942,6 +942,7 @@ PluginComponent {
             spacing: Theme.spacingS
 
             Rectangle {
+                id: pillIndicator
                 width: chipContent.implicitWidth + Theme.spacingS * 2
                 height: Theme.fontSizeSmall + Theme.spacingXS
                 radius: 12
@@ -990,60 +991,53 @@ PluginComponent {
                 width: root.widgetFixedWidth > 0 ? root.widgetFixedWidth - (pillIndicator.width + Theme.spacingS) : lyricTextItem.implicitWidth
                 height: lyricTextItem.height
                 visible: root.widgetFixedWidth > 0
-                clip: root.widgetFixedWidth > 0 && lyricTextItem.needsScrolling
+                clip: root.widgetFixedWidth > 0 && lyricTextContainer.needsScrolling
 
                 property bool needsScrolling: lyricTextItem.implicitWidth > width
 
-                Rectangle {
-                    id: pillIndicator
-                    width: lyricTextItem.width
-                    height: lyricTextItem.height
-                    color: "transparent"
+                StyledText {
+                    id: lyricTextItem
+                    text: root.currentLyricText
+                    font.pixelSize: Theme.fontSizeSmall
+                    color: Theme.surfaceText
+                    wrapMode: Text.NoWrap
+                    x: lyricTextContainer.needsScrolling ? -scrollOffset : 0
 
-                    StyledText {
-                        id: lyricTextItem
-                        text: root.currentLyricText
-                        font.pixelSize: Theme.fontSizeSmall
-                        color: Theme.surfaceText
-                        wrapMode: Text.NoWrap
-                        x: needsScrolling ? -scrollOffset : 0
+                    property real scrollOffset: 0
 
-                        property real scrollOffset: 0
+                    onTextChanged: {
+                        scrollOffset = 0;
+                        scrollAnimation.restart();
+                    }
 
-                        onTextChanged: {
-                            scrollOffset = 0;
-                            scrollAnimation.restart();
+                    SequentialAnimation {
+                        id: scrollAnimation
+                        running: lyricTextContainer.needsScrolling && root.widgetFixedWidth > 0
+                        loops: Animation.Infinite
+
+                        PauseAnimation {
+                            duration: 2000
                         }
 
-                        SequentialAnimation {
-                            id: scrollAnimation
-                            running: needsScrolling && root.widgetFixedWidth > 0
-                            loops: Animation.Infinite
+                        NumberAnimation {
+                            target: lyricTextItem
+                            property: "scrollOffset"
+                            from: 0
+                            to: lyricTextItem.implicitWidth - lyricTextContainer.width + 10
+                            duration: Math.max(1000, (lyricTextItem.implicitWidth - lyricTextContainer.width + 10) * 50)
+                            easing.type: Easing.Linear
+                        }
 
-                            PauseAnimation {
-                                duration: 2000
-                            }
+                        PauseAnimation {
+                            duration: 2000
+                        }
 
-                            NumberAnimation {
-                                target: lyricTextItem
-                                property: "scrollOffset"
-                                from: 0
-                                to: lyricTextItem.implicitWidth - lyricTextContainer.width + 10
-                                duration: Math.max(1000, (lyricTextItem.implicitWidth - lyricTextContainer.width + 10) * 50)
-                                easing.type: Easing.Linear
-                            }
-
-                            PauseAnimation {
-                                duration: 2000
-                            }
-
-                            NumberAnimation {
-                                target: lyricTextItem
-                                property: "scrollOffset"
-                                to: 0
-                                duration: Math.max(1000, (lyricTextItem.implicitWidth - lyricTextContainer.width + 10) * 50)
-                                easing.type: Easing.Linear
-                            }
+                        NumberAnimation {
+                            target: lyricTextItem
+                            property: "scrollOffset"
+                            to: 0
+                            duration: Math.max(1000, (lyricTextItem.implicitWidth - lyricTextContainer.width + 10) * 50)
+                            easing.type: Easing.Linear
                         }
                     }
                 }

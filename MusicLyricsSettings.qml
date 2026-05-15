@@ -43,16 +43,16 @@ PluginSettings {
                 color: Theme.surfaceText
             }
 
-            ComboBoxSetting {
+            SelectionSetting {
                 settingKey: "widgetWidthMode"
                 label: "Widget Width"
                 description: "Choose between dynamic width or fixed width with scrolling."
-                defaultValue: 0
-                model: [
-                    { value: 0, label: "Dynamic" },
-                    { value: 1, label: "Small (120px)" },
-                    { value: 2, label: "Medium (180px)" },
-                    { value: 3, label: "Large (240px)" }
+                defaultValue: "0"
+                options: [
+                    { value: "0", label: "Dynamic" },
+                    { value: "1", label: "Small (120px)" },
+                    { value: "2", label: "Medium (180px)" },
+                    { value: "3", label: "Large (240px)" }
                 ]
             }
         }
