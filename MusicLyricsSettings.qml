@@ -26,6 +26,37 @@ PluginSettings {
 
     StyledRect {
         width: parent.width
+        height: displayColumn.implicitHeight + Theme.spacingL * 2
+        radius: Theme.cornerRadius
+        color: Theme.surfaceContainerHigh
+
+        Column {
+            id: displayColumn
+            anchors.fill: parent
+            anchors.margins: Theme.spacingL
+            spacing: Theme.spacingM
+
+            StyledText {
+                text: "Display"
+                font.pixelSize: Theme.fontSizeMedium
+                font.weight: Font.Medium
+                color: Theme.surfaceText
+            }
+
+            SliderSetting {
+                settingKey: "widgetMaxWidth"
+                label: "Max Lyric Width"
+                description: "Widget shrinks to fit short lines. Long lines scroll."
+                defaultValue: 300
+                minimum: 100
+                maximum: 500
+                unit: "px"
+            }
+        }
+    }
+
+    StyledRect {
+        width: parent.width
         height: durationsColumn.implicitHeight + Theme.spacingL * 2
         radius: Theme.cornerRadius
         color: Theme.surfaceContainerHigh
