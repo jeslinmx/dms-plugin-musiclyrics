@@ -15,6 +15,11 @@ PluginComponent {
     property string navidromePassword: pluginData.navidromePassword ?? ""
     property bool cachingEnabled: pluginData.cachingEnabled ?? true
     property int widgetMaxWidth: pluginData.widgetMaxWidth ?? 300
+    property int pillDisplayMode: parseInt(pluginData.pillDisplayMode ?? "2", 10)
+
+    readonly property int pillModeHidden: 0
+    readonly property int pillModeCompact: 1
+    readonly property int pillModeFull: 2
 
     readonly property MprisPlayer activePlayer: MprisController.activePlayer
     property var allPlayers: MprisController.availablePlayers
@@ -946,6 +951,8 @@ PluginComponent {
                 anchors.verticalCenter: parent.verticalCenter
                 color: Theme.primary
 
+                visible: root.pillDisplayMode !== pillModeHidden
+
                 Row {
                     id: chipContent
                     anchors.centerIn: parent
@@ -965,7 +972,7 @@ PluginComponent {
                         anchors.verticalCenter: parent.verticalCenter
                         maximumLineCount: 1
                         elide: Text.ElideRight
-                        visible: root.lyricsLines.length > 0
+                        visible: root.pillDisplayMode === pillModeFull && root.lyricsLines.length > 0
                     }
                 }
             }

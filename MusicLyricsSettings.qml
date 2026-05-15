@@ -52,17 +52,29 @@ PluginSettings {
                 maximum: 500
                 unit: "px"
             }
+
+            SelectionSetting {
+                settingKey: "pillDisplayMode"
+                label: "Lyrics Source Pill"
+                description: "How to display the lyrics source in the bar pill."
+                defaultValue: "2"
+                options: [
+                    { value: "0", label: "Hidden" },
+                    { value: "1", label: "Compact (icon only)" },
+                    { value: "2", label: "Full (icon + text)" }
+                ]
+            }
         }
     }
 
     StyledRect {
         width: parent.width
-        height: durationsColumn.implicitHeight + Theme.spacingL * 2
+        height: cacheColumn.implicitHeight + Theme.spacingL * 2
         radius: Theme.cornerRadius
         color: Theme.surfaceContainerHigh
 
         Column {
-            id: durationsColumn
+            id: cacheColumn
             anchors.fill: parent
             anchors.margins: Theme.spacingL
             spacing: Theme.spacingM
