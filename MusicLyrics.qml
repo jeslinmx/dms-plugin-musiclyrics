@@ -16,6 +16,7 @@ PluginComponent {
     property bool cachingEnabled: pluginData.cachingEnabled ?? true
     property int widgetMaxWidth: pluginData.widgetMaxWidth ?? 300
     property int pillDisplayMode: parseInt(pluginData.pillDisplayMode ?? "2", 10)
+    property bool showTitleWhenPaused: pluginData.showTitleWhenPaused ?? false
 
     readonly property int pillModeHidden: 0
     readonly property int pillModeCompact: 1
@@ -93,14 +94,30 @@ PluginComponent {
 
     // Current lyric line for bar pill display
 
+    property bool isPlaying: activePlayer && activePlayer.playbackState === MprisPlaybackState.Playing
+
+    property string _titleArtist: currentTitle + (currentArtist ? " \u2013 " + currentArtist : "")
+
     property string currentLyricText: {
+        if (showTitleWhenPaused && !isPlaying && currentTitle)
+            return _titleArtist;
         if (lyricsLoading)
-            return "Searching lyrics…";
+            return "\u23F3 " + (currentTitle || "Searching lyrics\u2026");
         if (lyricsLines.length > 0 && currentLineIndex >= 0)
-            return lyricsLines[currentLineIndex].text || "♪ ♪ ♪";
+            return lyricsLines[currentLineIndex].text || "\u266a " + currentTitle + " \u266a";
         if (currentTitle)
             return currentTitle;
         return "No lyrics";
+    }
+
+    property bool currentLyricItalic: {
+        if (showTitleWhenPaused && !isPlaying && currentTitle)
+            return true;
+        if (lyricsLoading)
+            return true;
+        if (lyricsLines.length > 0 && currentLineIndex >= 0 && !(lyricsLines[currentLineIndex].text))
+            return true;
+        return false;
     }
 
     // Duration in ms of the current lyric line (until next line starts or track ends)
@@ -989,6 +1006,7 @@ PluginComponent {
                     id: lyricTextItem
                     text: root.currentLyricText
                     font.pixelSize: Theme.fontSizeSmall
+                    font.italic: root.currentLyricItalic
                     color: Theme.surfaceText
                     wrapMode: Text.NoWrap
                     anchors.verticalCenter: parent.verticalCenter
@@ -1011,13 +1029,15 @@ PluginComponent {
                     }
 
                     // Pause scroll when music is paused
-                    property bool isPlaying: root.activePlayer && root.activePlayer.playbackState === MprisPlaybackState.Playing
-                    onIsPlayingChanged: {
-                        if (!lyricTextContainer.needsScrolling) return;
-                        if (isPlaying) {
-                            scrollAnimation.resume();
-                        } else {
-                            scrollAnimation.pause();
+                    Connections {
+                        target: root
+                        function onIsPlayingChanged() {
+                            if (!lyricTextContainer.needsScrolling) return;
+                            if (root.isPlaying) {
+                                scrollAnimation.resume();
+                            } else {
+                                scrollAnimation.pause();
+                            }
                         }
                     }
 

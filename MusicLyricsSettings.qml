@@ -53,6 +53,13 @@ PluginSettings {
                 unit: "px"
             }
 
+            ToggleSetting {
+                settingKey: "showTitleWhenPaused"
+                label: "Show Title When Paused"
+                description: "Display Title \u2013 Artist in italics when playback is paused."
+                defaultValue: false
+            }
+
             SelectionSetting {
                 settingKey: "pillDisplayMode"
                 label: "Lyrics Source Pill"
