@@ -112,6 +112,17 @@ PluginComponent {
         return "No lyrics";
     }
 
+    // Duration in ms of the current lyric line (until next line starts or track ends)
+    property real currentLineDuration: {
+        if (currentLineIndex < 0 || lyricsLines.length === 0)
+            return 0;
+        var startTime = lyricsLines[currentLineIndex].time;
+        var endTime = (currentLineIndex + 1 < lyricsLines.length)
+            ? lyricsLines[currentLineIndex + 1].time
+            : (currentDuration > 0 ? currentDuration : startTime + 10);
+        return (endTime - startTime) * 1000;
+    }
+
     property bool _configValid: navidromeUrl !== "" && navidromeUser !== "" && navidromePassword !== ""
 
     on_ConfigValidChanged: {
@@ -1004,41 +1015,45 @@ PluginComponent {
                     x: lyricTextContainer.needsScrolling ? -scrollOffset : 0
 
                     property real scrollOffset: 0
+                    // Actual stop point: end of text hits right edge of container
+                    property real scrollTarget: Math.max(0, implicitWidth - lyricTextContainer.width)
+                    // Virtual target: end of text reaches midpoint of container.
+                    // Speed is calculated for this distance, but scroll clamps at scrollTarget,
+                    // so remaining time becomes a natural pause at the end.
+                    property real virtualTarget: Math.max(0, implicitWidth - lyricTextContainer.width / 2)
 
                     onTextChanged: {
+                        scrollAnimation.stop();
                         scrollOffset = 0;
-                        scrollAnimation.restart();
+                        if (lyricTextContainer.needsScrolling && root.widgetFixedWidth > 0) {
+                            scrollAnimation.restart();
+                        }
                     }
 
-                    SequentialAnimation {
+                    // Pause scroll when music is paused
+                    property bool isPlaying: root.activePlayer && root.activePlayer.playbackState === MprisPlaybackState.Playing
+                    onIsPlayingChanged: {
+                        if (!lyricTextContainer.needsScrolling) return;
+                        if (isPlaying) {
+                            scrollAnimation.resume();
+                        } else {
+                            scrollAnimation.pause();
+                        }
+                    }
+
+                    NumberAnimation {
                         id: scrollAnimation
-                        running: lyricTextContainer.needsScrolling && root.widgetFixedWidth > 0
-                        loops: Animation.Infinite
-
-                        PauseAnimation {
-                            duration: 2000
+                        target: lyricTextItem
+                        property: "scrollOffset"
+                        from: 0
+                        to: lyricTextItem.scrollTarget
+                        // Speed derived from virtualTarget / lineDuration, but applied to real scrollTarget
+                        duration: {
+                            var lineDur = root.currentLineDuration;
+                            if (lineDur <= 0 || lyricTextItem.virtualTarget <= 0) return 500;
+                            return Math.max(500, lineDur * lyricTextItem.scrollTarget / lyricTextItem.virtualTarget);
                         }
-
-                        NumberAnimation {
-                            target: lyricTextItem
-                            property: "scrollOffset"
-                            from: 0
-                            to: lyricTextItem.implicitWidth - lyricTextContainer.width + 10
-                            duration: Math.max(1000, (lyricTextItem.implicitWidth - lyricTextContainer.width + 10) * 50)
-                            easing.type: Easing.Linear
-                        }
-
-                        PauseAnimation {
-                            duration: 2000
-                        }
-
-                        NumberAnimation {
-                            target: lyricTextItem
-                            property: "scrollOffset"
-                            to: 0
-                            duration: Math.max(1000, (lyricTextItem.implicitWidth - lyricTextContainer.width + 10) * 50)
-                            easing.type: Easing.Linear
-                        }
+                        easing.type: Easing.Linear
                     }
                 }
             }
