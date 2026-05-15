@@ -43,15 +43,15 @@ PluginSettings {
                 color: Theme.surfaceText
             }
 
-            ComboBoxSetting {
+            SelectionSetting {
                 settingKey: "pillDisplayMode"
                 label: "Lyrics Source Pill"
                 description: "How to display the lyrics source in the bar pill."
-                defaultValue: 2
-                model: [
-                    { value: 0, label: "Hidden" },
-                    { value: 1, label: "Compact (icon only)" },
-                    { value: 2, label: "Full (icon + text)" }
+                defaultValue: "2"
+                options: [
+                    { value: "0", label: "Hidden" },
+                    { value: "1", label: "Compact (icon only)" },
+                    { value: "2", label: "Full (icon + text)" }
                 ]
             }
         }
@@ -78,6 +78,7 @@ PluginSettings {
 
             ToggleSetting {
                 settingKey: "cachingEnabled"
+                label: "Local Cache"
                 description: "Save downloaded lyrics locally to speed up loading times and reduce network requests. Lyrics files will be stored under ~/.cache/musicLyrics directories."
                 defaultValue: true
             }

@@ -14,7 +14,7 @@ PluginComponent {
     property string navidromeUser: pluginData.navidromeUser ?? ""
     property string navidromePassword: pluginData.navidromePassword ?? ""
     property bool cachingEnabled: pluginData.cachingEnabled ?? true
-    property int pillDisplayMode: pluginData.pillDisplayMode ?? 2
+    property int pillDisplayMode: parseInt(pluginData.pillDisplayMode ?? "2", 10)
 
     readonly property int pillModeHidden: 0
     readonly property int pillModeCompact: 1
