@@ -1018,6 +1018,8 @@ PluginComponent {
                     // so remaining time becomes a natural pause at the end.
                     property real virtualTarget: Math.max(0, implicitWidth - lyricTextContainer.width / 2)
 
+                    property real _savedLyricOffset: -1
+
                     function startScroll() {
                         scrollAnimation.stop();
                         scrollOffset = 0;
@@ -1028,22 +1030,43 @@ PluginComponent {
                         }
                     }
 
+                    function resumeScroll(fromOffset) {
+                        scrollAnimation.stop();
+                        scrollOffset = fromOffset;
+                        scrollAnimation.from = fromOffset;
+                        var fullDur = Math.max(500, root.currentLineDuration * scrollTarget / virtualTarget);
+                        var remaining = scrollTarget > 0 ? fullDur * (1 - fromOffset / scrollTarget) : 0;
+                        scrollAnimation.duration = Math.max(200, remaining);
+                        if (lyricTextContainer.needsScrolling && fromOffset < scrollTarget) {
+                            scrollAnimation.restart();
+                        }
+                    }
+
                     Connections {
                         target: root
 
                         function onCurrentLyricTextChanged() {
-                            if (root.showTitleWhenPaused) {
-                                // Text changes on pause/unpause; always restart fresh
+                            if (root.showTitleWhenPaused && !root.isPlaying) {
+                                // Paused → title shown; scroll title from 0
                                 lyricTextItem.startScroll();
+                            } else if (root.showTitleWhenPaused && root.isPlaying && lyricTextItem._savedLyricOffset >= 0) {
+                                // Unpaused → lyric restored; resume from saved offset
+                                var offset = lyricTextItem._savedLyricOffset;
+                                lyricTextItem._savedLyricOffset = -1;
+                                lyricTextItem.resumeScroll(offset);
                             } else if (root.isPlaying) {
-                                // Only restart on new lyric lines while playing
+                                // New lyric line while playing
                                 lyricTextItem.startScroll();
                             }
                         }
 
                         function onIsPlayingChanged() {
                             if (root.showTitleWhenPaused) {
-                                // Text change handles restart; no freeze/resume needed
+                                if (!root.isPlaying) {
+                                    // Save lyric scroll position before text switches to title
+                                    lyricTextItem._savedLyricOffset = lyricTextItem.scrollOffset;
+                                }
+                                // Text change handler manages the rest
                                 return;
                             }
                             // showTitleWhenPaused disabled: freeze/resume in place
