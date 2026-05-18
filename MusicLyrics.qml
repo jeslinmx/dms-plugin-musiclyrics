@@ -98,27 +98,25 @@ PluginComponent {
 
     property string _titleArtist: currentTitle + (currentArtist ? " \u2013 " + currentArtist : "")
 
-    property string currentLyricText: {
+    // Returns { text, italic } for current display state
+    readonly property var _lyricDisplay: {
         if (showTitleWhenPaused && !isPlaying && currentTitle)
-            return _titleArtist;
+            return { text: _titleArtist, italic: true };
         if (lyricsLoading)
-            return "\u23F3 " + (currentTitle || "Searching lyrics\u2026");
-        if (lyricsLines.length > 0 && currentLineIndex >= 0)
-            return lyricsLines[currentLineIndex].text || "\u266a " + currentTitle + " \u266a";
+            return { text: "\u23F3 " + (currentTitle || "Searching lyrics\u2026"), italic: true };
+        if (lyricsLines.length > 0 && currentLineIndex >= 0) {
+            var lineText = lyricsLines[currentLineIndex].text;
+            if (lineText)
+                return { text: lineText, italic: false };
+            return { text: "\u266a " + currentTitle + " \u266a", italic: true };
+        }
         if (currentTitle)
-            return currentTitle;
-        return "No lyrics";
+            return { text: currentTitle, italic: true };
+        return { text: "No lyrics", italic: false };
     }
 
-    property bool currentLyricItalic: {
-        if (showTitleWhenPaused && !isPlaying && currentTitle)
-            return true;
-        if (lyricsLoading)
-            return true;
-        if (lyricsLines.length > 0 && currentLineIndex >= 0 && !(lyricsLines[currentLineIndex].text))
-            return true;
-        return false;
-    }
+    property string currentLyricText: _lyricDisplay.text
+    property bool currentLyricItalic: _lyricDisplay.italic
 
     // Duration in ms of the current lyric line (until next line starts or track ends)
     property real currentLineDuration: {
@@ -1020,19 +1018,35 @@ PluginComponent {
                     // so remaining time becomes a natural pause at the end.
                     property real virtualTarget: Math.max(0, implicitWidth - lyricTextContainer.width / 2)
 
-                    onTextChanged: {
+                    function startScroll() {
                         scrollAnimation.stop();
                         scrollOffset = 0;
+                        scrollAnimation.from = 0;
+                        scrollAnimation.duration = Math.max(500, root.currentLineDuration * scrollTarget / virtualTarget);
                         if (lyricTextContainer.needsScrolling) {
                             scrollAnimation.restart();
                         }
                     }
 
-                    // Pause scroll when music is paused
                     Connections {
                         target: root
+
+                        function onCurrentLyricTextChanged() {
+                            if (root.showTitleWhenPaused) {
+                                // Text changes on pause/unpause; always restart fresh
+                                lyricTextItem.startScroll();
+                            } else if (root.isPlaying) {
+                                // Only restart on new lyric lines while playing
+                                lyricTextItem.startScroll();
+                            }
+                        }
+
                         function onIsPlayingChanged() {
-                            if (!lyricTextContainer.needsScrolling) return;
+                            if (root.showTitleWhenPaused) {
+                                // Text change handles restart; no freeze/resume needed
+                                return;
+                            }
+                            // showTitleWhenPaused disabled: freeze/resume in place
                             if (root.isPlaying) {
                                 scrollAnimation.resume();
                             } else {
